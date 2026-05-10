@@ -97,7 +97,7 @@
           : "status-pill status-warn";
       }
 
-      // EventSource haelt eine offene Verbindung, ueber die der Server laufend Events senden kann.
+      // EventSource haelt eine offene Verbindung, über die der Server laufend Events senden kann.
       const eventSource = new EventSource("/events");
 
       eventSource.onopen = () => {
