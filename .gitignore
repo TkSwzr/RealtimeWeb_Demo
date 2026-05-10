@@ -1,0 +1,8 @@
+node_modules/
+.env
+.DS_Store
+Thumbs.db
+server-test.out
+server-test.err
+npm-start-test.out
+npm-start-test.err

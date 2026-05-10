@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SSE Demo</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="subpage-header">
+        <div>
+          <p class="eyebrow">Demo 2</p>
+          <h1>Server-Sent Events: der Server streamt zum Client</h1>
+          <p class="lead">
+            Hier oeffnet der Browser genau eine Verbindung auf
+            <code>/events</code>. Danach liefert der Server jede Sekunde neue
+            Daten in derselben Verbindung aus.
+          </p>
+        </div>
+        <div class="header-actions">
+          <a class="button-link" href="/">Zur Startseite</a>
+          <span id="connection-status" class="status-pill status-idle">verbinde ...</span>
+        </div>
+      </header>
+
+      <section class="stats-grid">
+        <article class="metric-card">
+          <span class="metric-label">Aktive Nutzer</span>
+          <strong id="active-users" class="metric-value">--</strong>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">CPU-Auslastung</span>
+          <strong id="cpu-usage" class="metric-value">--</strong>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Bestellungen</span>
+          <strong id="orders" class="metric-value">--</strong>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Empfangene Events</span>
+          <strong id="event-count" class="metric-value">0</strong>
+        </article>
+      </section>
+
+      <section class="panel two-column">
+        <div class="info-card">
+          <h2>Was zeigt SSE gut?</h2>
+          <p>
+            Server-Sent Events passen gut zu Dashboards, Preis-Tickern oder
+            Monitoring. Der Datenfluss ist klar: <strong>Server -&gt; Client</strong>.
+          </p>
+          <div class="meta-list">
+            <div class="meta-row">
+              <span>Datenfluss</span>
+              <strong>Server -&gt; Client</strong>
+            </div>
+            <div class="meta-row">
+              <span>Verbindungsstatus</span>
+              <strong id="connection-copy">verbinde ...</strong>
+            </div>
+            <div class="meta-row">
+              <span>Letztes Update</span>
+              <strong id="timestamp">--</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h2>Letzte Servernachricht</h2>
+          <p id="last-message" class="subtle">
+            Warte auf das erste Event vom Server ...
+          </p>
+          <pre id="event-preview" class="code-preview">{}</pre>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const activeUsersElement = document.getElementById("active-users");
+      const cpuUsageElement = document.getElementById("cpu-usage");
+      const ordersElement = document.getElementById("orders");
+      const eventCountElement = document.getElementById("event-count");
+      const connectionStatusElement = document.getElementById("connection-status");
+      const connectionCopyElement = document.getElementById("connection-copy");
+      const timestampElement = document.getElementById("timestamp");
+      const lastMessageElement = document.getElementById("last-message");
+      const eventPreviewElement = document.getElementById("event-preview");
+
+      let eventCount = 0;
+
+      function setConnectionState(isConnected) {
+        connectionStatusElement.textContent = isConnected ? "verbunden" : "getrennt";
+        connectionCopyElement.textContent = isConnected ? "verbunden" : "getrennt";
+        connectionStatusElement.className = isConnected
+          ? "status-pill status-ok"
+          : "status-pill status-warn";
+      }
+
+      // EventSource haelt eine offene Verbindung, ueber die der Server laufend Events senden kann.
+      const eventSource = new EventSource("/events");
+
+      eventSource.onopen = () => {
+        setConnectionState(true);
+      };
+
+      eventSource.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+
+        eventCount += 1;
+        activeUsersElement.textContent = data.activeUsers;
+        cpuUsageElement.textContent = `${data.cpuUsage} %`;
+        ordersElement.textContent = data.orders;
+        eventCountElement.textContent = eventCount;
+        timestampElement.textContent = data.timestamp;
+        lastMessageElement.textContent = data.message;
+        eventPreviewElement.textContent = JSON.stringify(data, null, 2);
+      };
+
+      eventSource.onerror = () => {
+        setConnectionState(false);
+      };
+
+      window.addEventListener("beforeunload", () => {
+        eventSource.close();
+      });
+    </script>
+  </body>
+</html>

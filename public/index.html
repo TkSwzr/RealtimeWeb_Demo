@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Realtime-Web Demo</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Realtime-Web: lokale Live-Demo</p>
+          <h1>WebSockets und Server-Sent Events anschaulich vergleichen</h1>
+          <p class="lead">
+            Diese Demo zeigt drei typische Wege, wie Browser und Server im
+            Realtime-Web Daten austauschen: klassisches Polling, unidirektionale
+            Live-Streams mit SSE und bidirektionale Kommunikation mit WebSockets.
+          </p>
+        </div>
+        <div class="hero-card accent-card">
+          <div class="badge-row">
+            <span class="badge">Node.js</span>
+            <span class="badge">Express</span>
+            <span class="badge">ws</span>
+            <span class="badge">Plain JS</span>
+          </div>
+          <p class="hint">
+            Alle Seiten laufen lokal ueber denselben Server auf
+            <strong>http://localhost:3000</strong>.
+          </p>
+        </div>
+      </header>
+
+      <nav class="nav-grid">
+        <a class="nav-card" href="/polling.html">
+          <span class="nav-kicker">Demo 1</span>
+          <h2>Polling</h2>
+          <p>Client fragt den Server regelmaessig per HTTP nach neuen Daten.</p>
+        </a>
+        <a class="nav-card" href="/sse.html">
+          <span class="nav-kicker">Demo 2</span>
+          <h2>Server-Sent Events</h2>
+          <p>Der Server schiebt laufend Updates in eine offene Verbindung.</p>
+        </a>
+        <a class="nav-card" href="/websocket.html">
+          <span class="nav-kicker">Demo 3</span>
+          <h2>WebSocket</h2>
+          <p>Client und Server koennen dauerhaft in beide Richtungen senden.</p>
+        </a>
+      </nav>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Die drei Kommunikationsmuster</h2>
+          <p>Kurze Sprechhilfe fuer deine Praesentation</p>
+        </div>
+        <div class="comparison-grid">
+          <article class="info-card">
+            <h3>Polling</h3>
+            <p>Der Client fragt regelmaessig beim Server nach.</p>
+            <p class="subtle">Einfach zu verstehen, aber oft ineffizient.</p>
+          </article>
+          <article class="info-card">
+            <h3>SSE</h3>
+            <p>Der Server schickt laufend Updates an den Client.</p>
+            <p class="subtle">Ideal fuer Feeds, Dashboards und Monitoring.</p>
+          </article>
+          <article class="info-card">
+            <h3>WebSocket</h3>
+            <p>Beide Seiten koennen jederzeit aktiv Nachrichten senden.</p>
+            <p class="subtle">Gut fuer Chats, Kollaboration und Games.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>
