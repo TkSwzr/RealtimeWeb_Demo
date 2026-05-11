@@ -13,7 +13,7 @@
           <p class="eyebrow">Demo 2</p>
           <h1>Server-Sent Events: der Server streamt zum Client</h1>
           <p class="lead">
-            Hier oeffnet der Browser genau eine Verbindung auf
+            Hier öffnet der Browser genau eine Verbindung auf
             <code>/events</code>. Danach liefert der Server jede Sekunde neue
             Daten in derselben Verbindung aus.
           </p>
@@ -24,54 +24,169 @@
         </div>
       </header>
 
-      <section class="stats-grid">
-        <article class="metric-card">
-          <span class="metric-label">Aktive Nutzer</span>
-          <strong id="active-users" class="metric-value">--</strong>
-        </article>
-        <article class="metric-card">
-          <span class="metric-label">CPU-Auslastung</span>
-          <strong id="cpu-usage" class="metric-value">--</strong>
-        </article>
-        <article class="metric-card">
-          <span class="metric-label">Bestellungen</span>
-          <strong id="orders" class="metric-value">--</strong>
-        </article>
-        <article class="metric-card">
-          <span class="metric-label">Empfangene Events</span>
-          <strong id="event-count" class="metric-value">0</strong>
-        </article>
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Was zeigt SSE charakteristisch?</h2>
+          <p>
+            Eine offene Verbindung, ein klarer Datenfluss und automatische
+            Wiederverbindung, wenn der Stream kurz unterbrochen wird.
+          </p>
+        </div>
+        <div class="overview-strip">
+          <article class="overview-card">
+            <span class="overview-label">Datenfluss</span>
+            <strong>Server -&gt; Client</strong>
+          </article>
+          <article class="overview-card">
+            <span class="overview-label">Verbindungsmodell</span>
+            <strong>eine offene HTTP-Verbindung</strong>
+          </article>
+          <article class="overview-card">
+            <span class="overview-label">Browser-Rolle</span>
+            <strong>empfängt nur, sendet nicht aktiv zurück</strong>
+          </article>
+          <article class="overview-card">
+            <span class="overview-label">Typische Einsätze</span>
+            <strong>Dashboards, Monitoring, Ticker, Notifications</strong>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Live-Daten im Stream</h2>
+          <p>
+            Diese Werte kommen fortlaufend vom Server, ohne Klick und ohne
+            regelmäßiges Nachfragen im Browser.
+          </p>
+        </div>
+        <div class="data-grid-primary">
+          <article class="metric-card data-card">
+            <span class="metric-label">Aktive Nutzer</span>
+            <strong id="active-users" class="metric-value">--</strong>
+          </article>
+          <article class="metric-card data-card">
+            <span class="metric-label">CPU-Auslastung</span>
+            <strong id="cpu-usage" class="metric-value">--</strong>
+          </article>
+          <article class="metric-card data-card">
+            <span class="metric-label">Bestellungen</span>
+            <strong id="orders" class="metric-value">--</strong>
+          </article>
+        </div>
+        <div class="timestamp-ribbon">
+          <span class="timestamp-label">Letztes Server-Update</span>
+          <strong id="timestamp" class="timestamp-value">--</strong>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Stream-Metriken</h2>
+          <p>
+            Hier wird sichtbar, dass viele Events über einen offenen Kanal
+            kommen und dass EventSource bei Unterbrechungen automatisch neu
+            verbindet.
+          </p>
+        </div>
+        <div class="kpi-grid stream-kpi-grid">
+          <article class="metric-card kpi-card">
+            <span class="metric-label">Empfangene Events</span>
+            <strong id="event-count" class="metric-value">0</strong>
+          </article>
+          <article class="metric-card kpi-card">
+            <span class="metric-label">Reconnects</span>
+            <strong id="reconnect-count" class="metric-value">0</strong>
+          </article>
+          <article class="metric-card kpi-card">
+            <span class="metric-label">Verbindung offen seit</span>
+            <strong id="connected-since" class="metric-value small-value">--</strong>
+          </article>
+        </div>
+
+        <div class="efficiency-layout">
+          <div class="info-card">
+            <div class="meta-list compact-meta-list">
+              <div class="meta-row">
+                <span>Verbindungsstatus</span>
+                <strong id="connection-copy">verbinde ...</strong>
+              </div>
+              <div class="meta-row">
+                <span>Aktueller HTTP-Request</span>
+                <strong>1 offener Stream</strong>
+              </div>
+              <div class="meta-row">
+                <span>Letzte Unterbrechung</span>
+                <strong id="last-disconnect">--</strong>
+              </div>
+              <div class="meta-row">
+                <span>Letzte Wiederverbindung</span>
+                <strong id="last-reconnect">--</strong>
+              </div>
+            </div>
+            <div id="stream-banner" class="result-banner result-neutral">
+              Warte auf den ersten Stream-Start ...
+            </div>
+          </div>
+
+          <div class="info-card">
+            <h2>Letzte Servernachricht</h2>
+            <p id="last-message" class="subtle">
+              Warte auf das erste Event vom Server ...
+            </p>
+            <pre id="event-preview" class="code-preview">{}</pre>
+          </div>
+        </div>
+
+        <div class="connection-journey">
+          <div id="journey-open" class="journey-step">
+            <span class="journey-dot"></span>
+            <strong>Stream offen</strong>
+            <p>Der Server sendet Events in die bestehende Verbindung.</p>
+          </div>
+          <div id="journey-break" class="journey-step">
+            <span class="journey-dot"></span>
+            <strong>Verbindung weg</strong>
+            <p>Der Stream wurde unterbrochen, z. B. durch Server-Stopp.</p>
+          </div>
+          <div id="journey-retry" class="journey-step">
+            <span class="journey-dot"></span>
+            <strong>Reconnect läuft</strong>
+            <p>EventSource versucht automatisch, die Verbindung neu aufzubauen.</p>
+          </div>
+          <div id="journey-back" class="journey-step">
+            <span class="journey-dot"></span>
+            <strong>Wieder verbunden</strong>
+            <p>Der Stream steht erneut und die Events laufen weiter.</p>
+          </div>
+        </div>
       </section>
 
       <section class="panel two-column">
         <div class="info-card">
-          <h2>Was zeigt SSE gut?</h2>
-          <p>
-            Server-Sent Events passen gut zu Dashboards, Preis-Tickern oder
-            Monitoring. Der Datenfluss ist klar: <strong>Server -&gt; Client</strong>.
+          <h2>Event-Log</h2>
+          <p class="subtle">
+            Der Stream schiebt laufend neue Events. So sieht man den Unterschied
+            zu einzelnen Polling-Responses besonders gut.
           </p>
-          <div class="meta-list">
-            <div class="meta-row">
-              <span>Datenfluss</span>
-              <strong>Server -&gt; Client</strong>
-            </div>
-            <div class="meta-row">
-              <span>Verbindungsstatus</span>
-              <strong id="connection-copy">verbinde ...</strong>
-            </div>
-            <div class="meta-row">
-              <span>Letztes Update</span>
-              <strong id="timestamp">--</strong>
+          <div id="event-log" class="request-log">
+            <div class="request-log-item request-log-neutral">
+              Warte auf das erste Event ...
             </div>
           </div>
         </div>
 
         <div class="info-card">
-          <h2>Letzte Servernachricht</h2>
-          <p id="last-message" class="subtle">
-            Warte auf das erste Event vom Server ...
+          <h2>Verbindungs-Log</h2>
+          <p class="subtle">
+            Hier sieht man explizit, was beim Disconnect und beim automatischen
+            Reconnect passiert.
           </p>
-          <pre id="event-preview" class="code-preview">{}</pre>
+          <div id="connection-log" class="request-log">
+            <div class="request-log-item request-log-neutral">
+              Warte auf den Aufbau der ersten Stream-Verbindung ...
+            </div>
+          </div>
         </div>
       </section>
     </div>
@@ -81,27 +196,170 @@
       const cpuUsageElement = document.getElementById("cpu-usage");
       const ordersElement = document.getElementById("orders");
       const eventCountElement = document.getElementById("event-count");
+      const reconnectCountElement = document.getElementById("reconnect-count");
+      const connectedSinceElement = document.getElementById("connected-since");
       const connectionStatusElement = document.getElementById("connection-status");
       const connectionCopyElement = document.getElementById("connection-copy");
+      const lastDisconnectElement = document.getElementById("last-disconnect");
+      const lastReconnectElement = document.getElementById("last-reconnect");
+      const streamBannerElement = document.getElementById("stream-banner");
+      const journeyOpenElement = document.getElementById("journey-open");
+      const journeyBreakElement = document.getElementById("journey-break");
+      const journeyRetryElement = document.getElementById("journey-retry");
+      const journeyBackElement = document.getElementById("journey-back");
       const timestampElement = document.getElementById("timestamp");
       const lastMessageElement = document.getElementById("last-message");
+      const eventLogElement = document.getElementById("event-log");
+      const connectionLogElement = document.getElementById("connection-log");
       const eventPreviewElement = document.getElementById("event-preview");
 
       let eventCount = 0;
+      let reconnectCount = 0;
+      let connectedAt = null;
+      let hadSuccessfulConnection = false;
+      let lastDisconnectAt = null;
+      let lastReconnectAt = null;
 
-      function setConnectionState(isConnected) {
-        connectionStatusElement.textContent = isConnected ? "verbunden" : "getrennt";
-        connectionCopyElement.textContent = isConnected ? "verbunden" : "getrennt";
-        connectionStatusElement.className = isConnected
-          ? "status-pill status-ok"
-          : "status-pill status-warn";
+      function formatDuration(totalSeconds) {
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+
+        if (minutes === 0) {
+          return `${seconds}s`;
+        }
+
+        return `${minutes}m ${seconds}s`;
       }
 
-      // EventSource haelt eine offene Verbindung, über die der Server laufend Events senden kann.
+      function formatTime(date) {
+        return date ? date.toLocaleTimeString("de-DE") : "--";
+      }
+
+      function resetJourney() {
+        [
+          journeyOpenElement,
+          journeyBreakElement,
+          journeyRetryElement,
+          journeyBackElement
+        ].forEach((element) => {
+          element.className = "journey-step";
+        });
+      }
+
+      function addConnectionLogEntry(type, text, time) {
+        const firstEntry = connectionLogElement.firstElementChild;
+        if (firstEntry && firstEntry.classList.contains("request-log-neutral")) {
+          connectionLogElement.innerHTML = "";
+        }
+
+        const entry = document.createElement("div");
+        entry.className =
+          type === "open"
+            ? "request-log-item request-log-new"
+            : "request-log-item request-log-repeat";
+        entry.textContent = `${time} | ${text}`;
+        connectionLogElement.prepend(entry);
+
+        while (connectionLogElement.children.length > 6) {
+          connectionLogElement.removeChild(connectionLogElement.lastElementChild);
+        }
+      }
+
+      function setConnectionState(state) {
+        resetJourney();
+
+        if (state === "connected") {
+          connectionStatusElement.textContent = "verbunden";
+          connectionCopyElement.textContent = "verbunden";
+          connectionStatusElement.className = "status-pill status-ok";
+          journeyOpenElement.classList.add("journey-active");
+
+          streamBannerElement.textContent =
+            reconnectCount > 0
+              ? "Stream wieder verbunden: EventSource hat automatisch reconnectet."
+              : "Stream offen: Der Server sendet laufend neue Events in dieselbe Verbindung.";
+          streamBannerElement.className = "result-banner result-new";
+          return;
+        }
+
+        if (state === "reconnected") {
+          connectionStatusElement.textContent = "verbunden";
+          connectionCopyElement.textContent = "verbunden";
+          connectionStatusElement.className = "status-pill status-ok";
+          journeyBackElement.classList.add("journey-active");
+
+          streamBannerElement.textContent =
+            "Stream wieder verbunden: EventSource hat automatisch reconnectet.";
+          streamBannerElement.className = "result-banner result-new";
+          return;
+        }
+
+        connectionStatusElement.textContent = "reconnect läuft ...";
+        connectionCopyElement.textContent = "reconnect läuft ...";
+        connectionStatusElement.className = "status-pill status-warn";
+        journeyBreakElement.classList.add("journey-active");
+        journeyRetryElement.classList.add("journey-active");
+        streamBannerElement.textContent =
+          "Stream unterbrochen: EventSource versucht automatisch, die Verbindung wiederherzustellen.";
+        streamBannerElement.className = "result-banner result-repeat";
+      }
+
+      function updateConnectedSince() {
+        if (!connectedAt) {
+          connectedSinceElement.textContent = "--";
+          return;
+        }
+
+        const totalSeconds = Math.max(
+          0,
+          Math.floor((Date.now() - connectedAt.getTime()) / 1000)
+        );
+        connectedSinceElement.textContent = formatDuration(totalSeconds);
+      }
+
+      function addEventLogEntry(data) {
+        const firstEntry = eventLogElement.firstElementChild;
+        if (firstEntry && firstEntry.classList.contains("request-log-neutral")) {
+          eventLogElement.innerHTML = "";
+        }
+
+        const entry = document.createElement("div");
+        entry.className = "request-log-item request-log-new";
+        entry.textContent = `${data.timestamp} | Event ${eventCount} -> ${data.message}`;
+        eventLogElement.prepend(entry);
+
+        while (eventLogElement.children.length > 8) {
+          eventLogElement.removeChild(eventLogElement.lastElementChild);
+        }
+      }
+
+      // EventSource hält eine offene Verbindung, über die der Server laufend Events senden kann.
       const eventSource = new EventSource("/events");
 
       eventSource.onopen = () => {
-        setConnectionState(true);
+        const now = new Date();
+        const wasReconnect = hadSuccessfulConnection;
+
+        if (hadSuccessfulConnection) {
+          reconnectCount += 1;
+          lastReconnectAt = now;
+        }
+
+        hadSuccessfulConnection = true;
+        connectedAt = now;
+
+        reconnectCountElement.textContent = reconnectCount;
+        lastReconnectElement.textContent = formatTime(lastReconnectAt);
+        lastDisconnectElement.textContent = formatTime(lastDisconnectAt);
+        updateConnectedSince();
+        setConnectionState(wasReconnect ? "reconnected" : "connected");
+        addConnectionLogEntry(
+          "open",
+          wasReconnect
+            ? "Reconnect erfolgreich, Stream wieder offen"
+            : "Erste Stream-Verbindung aufgebaut",
+          formatTime(now)
+        );
       };
 
       eventSource.onmessage = (event) => {
@@ -115,11 +373,23 @@
         timestampElement.textContent = data.timestamp;
         lastMessageElement.textContent = data.message;
         eventPreviewElement.textContent = JSON.stringify(data, null, 2);
+        addEventLogEntry(data);
       };
 
       eventSource.onerror = () => {
-        setConnectionState(false);
+        lastDisconnectAt = new Date();
+        connectedAt = null;
+        lastDisconnectElement.textContent = formatTime(lastDisconnectAt);
+        updateConnectedSince();
+        setConnectionState("reconnecting");
+        addConnectionLogEntry(
+          "retry",
+          "Verbindung unterbrochen, Browser versucht Reconnect",
+          formatTime(lastDisconnectAt)
+        );
       };
+
+      setInterval(updateConnectedSince, 1000);
 
       window.addEventListener("beforeunload", () => {
         eventSource.close();

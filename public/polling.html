@@ -15,7 +15,7 @@
           <p class="lead">
             Alle 2 Sekunden startet der Browser einen neuen HTTP-Request auf
             <code>/api/status</code>. So sieht man gut, dass auch dann Requests
-            entstehen, wenn sich fachlich nichts Wichtiges geaendert hat.
+            entstehen, wenn sich fachlich nichts Wichtiges geändert hat.
           </p>
         </div>
         <div class="header-actions">
@@ -24,57 +24,138 @@
         </div>
       </header>
 
-      <section class="stats-grid">
-        <article class="metric-card">
-          <span class="metric-label">Aktive Nutzer</span>
-          <strong id="active-users" class="metric-value">--</strong>
-        </article>
-        <article class="metric-card">
-          <span class="metric-label">CPU-Auslastung</span>
-          <strong id="cpu-usage" class="metric-value">--</strong>
-        </article>
-        <article class="metric-card">
-          <span class="metric-label">Bestellungen</span>
-          <strong id="orders" class="metric-value">--</strong>
-        </article>
-        <article class="metric-card">
-          <span class="metric-label">Zeitstempel</span>
-          <strong id="timestamp" class="metric-value small-value">--</strong>
-        </article>
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Was passiert gerade?</h2>
+          <p>
+            Der Browser fragt regelmäßig nach, obwohl sich die Serverdaten
+            deutlich seltener ändern.
+          </p>
+        </div>
+        <div class="overview-strip">
+          <article class="overview-card">
+            <span class="overview-label">Client fragt nach</span>
+            <strong>alle 2 Sekunden</strong>
+          </article>
+          <article class="overview-card">
+            <span class="overview-label">Serverdaten ändern sich</span>
+            <strong>nur alle 6 Sekunden</strong>
+          </article>
+          <article class="overview-card">
+            <span class="overview-label">Letzter Vergleich</span>
+            <strong id="change-state">Warte auf den ersten Poll ...</strong>
+          </article>
+          <article class="overview-card">
+            <span class="overview-label">Status</span>
+            <strong id="polling-status">Polling aktiv</strong>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Live-Daten vom Server</h2>
+          <p>
+            Diese drei Werte sind die eigentlichen fachlichen Daten. Der
+            Zeitstempel bleibt sichtbar, ist aber bewusst nur ein Nebenhinweis.
+          </p>
+        </div>
+        <div class="data-grid-primary">
+          <article class="metric-card data-card">
+            <span class="metric-label">Aktive Nutzer</span>
+            <strong id="active-users" class="metric-value">--</strong>
+          </article>
+          <article class="metric-card data-card">
+            <span class="metric-label">CPU-Auslastung</span>
+            <strong id="cpu-usage" class="metric-value">--</strong>
+          </article>
+          <article class="metric-card data-card">
+            <span class="metric-label">Bestellungen</span>
+            <strong id="orders" class="metric-value">--</strong>
+          </article>
+        </div>
+        <div class="timestamp-ribbon">
+          <span class="timestamp-label">Letzter Zeitstempel</span>
+          <strong id="timestamp" class="timestamp-value">--</strong>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Effizienz im Blick</h2>
+          <p>
+            Diese KPIs zeigen, wie viele Requests wirklich neue Informationen
+            gebracht haben und wie viel davon reiner Overhead war.
+          </p>
+        </div>
+        <div class="kpi-grid">
+          <article class="metric-card kpi-card">
+            <span class="metric-label">Gesendete Requests</span>
+            <strong id="request-count" class="metric-value">0</strong>
+          </article>
+          <article class="metric-card kpi-card">
+            <span class="metric-label">Wirklich neue Daten</span>
+            <strong id="useful-count" class="metric-value">0</strong>
+          </article>
+          <article class="metric-card kpi-card">
+            <span class="metric-label">Unnötige Requests</span>
+            <strong id="redundant-count" class="metric-value">0</strong>
+          </article>
+        </div>
+        <div class="efficiency-layout">
+          <div class="info-card">
+            <div class="meta-list compact-meta-list">
+              <div class="meta-row">
+                <span>Verhältnis</span>
+                <strong id="request-ratio">-</strong>
+              </div>
+              <div class="meta-row">
+                <span>Unnötige Requests</span>
+                <strong id="waste-rate">0 %</strong>
+              </div>
+            </div>
+            <div id="result-banner" class="result-banner result-neutral">
+              Warte auf den ersten Vergleich ...
+            </div>
+          </div>
+          <div class="info-card">
+            <p class="subtle">
+              Auch wenn die Zahlen gleich bleiben, entsteht beim Polling
+              trotzdem wieder ein kompletter HTTP-Request mit Request, Response
+              und Headern.
+            </p>
+            <pre id="response-preview" class="code-preview">{}</pre>
+          </div>
+        </div>
       </section>
 
       <section class="panel two-column">
         <div class="info-card">
-          <h2>Was passiert gerade?</h2>
-          <p>
-            Jeder Poll ist ein vollstaendiger HTTP-Aufruf. Das kostet Overhead
-            für Request, Response und Header, auch wenn am Ende dieselben Daten
-            wie beim letzten Mal ankommen.
+          <h2>Request-Log</h2>
+          <p class="subtle">
+            Hier sieht man live, ob ein Request neue Daten geliefert hat oder
+            nur erneut dieselbe Antwort abgeholt wurde.
           </p>
-          <div class="meta-list">
-            <div class="meta-row">
-              <span>HTTP-Requests</span>
-              <strong id="request-count">0</strong>
-            </div>
-            <div class="meta-row">
-              <span>Letzter Vergleich</span>
-              <strong id="change-state">Warte auf den ersten Poll ...</strong>
-            </div>
-            <div class="meta-row">
-              <span>Status</span>
-              <strong id="polling-status">Polling aktiv</strong>
+          <div id="request-log" class="request-log">
+            <div class="request-log-item request-log-neutral">
+              Warte auf den ersten Request ...
             </div>
           </div>
         </div>
 
         <div class="info-card">
-          <h2>Hinweis für die Praesentation</h2>
+          <h2>Key Takeaway</h2>
           <p class="subtle">
-            Auch wenn die Zahlen gleich bleiben, läuft der nächste Fetch schon
-            wieder los. Polling ist deshalb leicht umzusetzen, aber nicht immer
-            sparsam.
+            In dieser Demo fragt der Client dreimal so oft nach, wie sich die
+            Serverseite aktualisiert. Genau das zeigt, warum Polling einfach,
+            aber oft ineffizient ist.
           </p>
-          <pre id="response-preview" class="code-preview">{}</pre>
+          <div class="compare-callout">
+            <strong>Polling:</strong> viele Nachfragen, auch ohne Änderung
+          </div>
+          <div class="compare-callout compare-callout-alt">
+            <strong>SSE:</strong> der Server sendet, wenn ein neues Update da ist
+          </div>
         </div>
       </section>
     </div>
@@ -85,11 +166,19 @@
       const ordersElement = document.getElementById("orders");
       const timestampElement = document.getElementById("timestamp");
       const requestCountElement = document.getElementById("request-count");
+      const usefulCountElement = document.getElementById("useful-count");
+      const redundantCountElement = document.getElementById("redundant-count");
       const changeStateElement = document.getElementById("change-state");
       const pollingStatusElement = document.getElementById("polling-status");
+      const requestRatioElement = document.getElementById("request-ratio");
+      const wasteRateElement = document.getElementById("waste-rate");
+      const resultBannerElement = document.getElementById("result-banner");
+      const requestLogElement = document.getElementById("request-log");
       const responsePreviewElement = document.getElementById("response-preview");
 
       let requestCount = 0;
+      let usefulUpdateCount = 0;
+      let redundantRequestCount = 0;
       let previousSignature = "";
 
       function renderStatus(data) {
@@ -100,10 +189,61 @@
         responsePreviewElement.textContent = JSON.stringify(data, null, 2);
       }
 
+      function updateCounters() {
+        requestCountElement.textContent = requestCount;
+        usefulCountElement.textContent = usefulUpdateCount;
+        redundantCountElement.textContent = redundantRequestCount;
+
+        requestRatioElement.textContent = usefulUpdateCount
+          ? `${requestCount} Requests für ${usefulUpdateCount} Updates`
+          : "-";
+
+        const wasteRate = requestCount
+          ? Math.round((redundantRequestCount / requestCount) * 100)
+          : 0;
+        wasteRateElement.textContent = `${wasteRate} %`;
+      }
+
+      function updateResultState(hasChanged) {
+        if (hasChanged) {
+          resultBannerElement.textContent =
+            "Neue Daten angekommen: Request war fachlich sinnvoll.";
+          resultBannerElement.className = "result-banner result-new";
+          changeStateElement.textContent = "Neue Daten angekommen";
+          return;
+        }
+
+        resultBannerElement.textContent =
+          "Keine Änderung: Trotzdem ist wieder ein kompletter HTTP-Request entstanden.";
+        resultBannerElement.className = "result-banner result-repeat";
+        changeStateElement.textContent = "Keine fachliche Änderung";
+      }
+
+      function addLogEntry(hasChanged, data) {
+        const firstEntry = requestLogElement.firstElementChild;
+        if (firstEntry && firstEntry.classList.contains("request-log-neutral")) {
+          requestLogElement.innerHTML = "";
+        }
+
+        const entry = document.createElement("div");
+        entry.className = hasChanged
+          ? "request-log-item request-log-new"
+          : "request-log-item request-log-repeat";
+        entry.textContent = hasChanged
+          ? `${data.timestamp} | Request ${requestCount} -> neue Daten`
+          : `${data.timestamp} | Request ${requestCount} -> keine Änderung`;
+
+        requestLogElement.prepend(entry);
+
+        while (requestLogElement.children.length > 8) {
+          requestLogElement.removeChild(requestLogElement.lastElementChild);
+        }
+      }
+
       async function loadStatus() {
         requestCount += 1;
-        requestCountElement.textContent = requestCount;
-        pollingStatusElement.textContent = "HTTP-Request laeuft ...";
+        updateCounters();
+        pollingStatusElement.textContent = "HTTP-Request läuft ...";
 
         try {
           const response = await fetch("/api/status");
@@ -112,21 +252,29 @@
           const currentSignature = JSON.stringify(data);
           const hasChanged = currentSignature !== previousSignature;
 
+          if (hasChanged) {
+            usefulUpdateCount += 1;
+          } else {
+            redundantRequestCount += 1;
+          }
+
           renderStatus(data);
-          changeStateElement.textContent = hasChanged
-            ? "Neue Daten angekommen"
-            : "Keine fachliche Aenderung";
+          updateCounters();
+          updateResultState(hasChanged);
+          addLogEntry(hasChanged, data);
           pollingStatusElement.textContent = "Polling aktiv";
           previousSignature = currentSignature;
         } catch (error) {
           pollingStatusElement.textContent = "Fehler beim Laden";
           changeStateElement.textContent = error.message;
+          resultBannerElement.textContent = "Request fehlgeschlagen.";
+          resultBannerElement.className = "result-banner result-repeat";
         }
       }
 
       loadStatus();
 
-      // Polling bedeutet: Der Browser startet in festen Abstaenden selbst neue Fetch-Aufrufe.
+      // Polling bedeutet: Der Browser startet in festen Abständen selbst neue Fetch-Aufrufe.
       setInterval(loadStatus, 2000);
     </script>
   </body>

@@ -35,7 +35,7 @@ function createDashboardEvent() {
   const updates = [
     "Neue Dashboard-Werte vom Server",
     "Monitoring-Event wurde verteilt",
-    "Live-Update fuer die Uebersicht angekommen",
+    "Live-Update für die Übersicht angekommen",
     "Server schickt einen neuen Datenpunkt"
   ];
 

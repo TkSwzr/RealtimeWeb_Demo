@@ -14,7 +14,7 @@
           <h1>WebSocket: dauerhafte bidirektionale Verbindung</h1>
           <p class="lead">
             Diese Seite zeigt einen kleinen Live-Chat. Mehrere Browserfenster
-            koennen gleichzeitig verbunden sein und sehen neue Nachrichten sofort.
+            können gleichzeitig verbunden sein und sehen neue Nachrichten sofort.
           </p>
         </div>
         <div class="header-actions">
@@ -23,73 +23,171 @@
         </div>
       </header>
 
-      <section class="stats-grid compact-grid">
-        <article class="metric-card">
-          <span class="metric-label">Verbundene Clients</span>
-          <strong id="client-count" class="metric-value">0</strong>
-        </article>
-        <article class="metric-card">
-          <span class="metric-label">Kommunikation</span>
-          <strong class="metric-value small-value">Client &lt;-&gt; Server</strong>
-        </article>
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Was zeigt WebSocket charakteristisch?</h2>
+          <p>
+            Beide Seiten können aktiv senden, die Verbindung bleibt offen und
+            der Server kann Nachrichten sofort an alle verbundenen Clients
+            weiterverteilen.
+          </p>
+        </div>
+        <div class="overview-strip">
+          <article class="overview-card">
+            <span class="overview-label">Datenfluss</span>
+            <strong>Client &lt;-&gt; Server</strong>
+          </article>
+          <article class="overview-card">
+            <span class="overview-label">Verbindungsmodell</span>
+            <strong>eine dauerhafte bidirektionale Verbindung</strong>
+          </article>
+          <article class="overview-card">
+            <span class="overview-label">Server-Rolle</span>
+            <strong>empfängt Nachrichten und verteilt sie sofort weiter</strong>
+          </article>
+          <article class="overview-card">
+            <span class="overview-label">Typische Einsätze</span>
+            <strong>Chat, Kollaboration, Multiplayer, Live-Steuerung</strong>
+          </article>
+        </div>
       </section>
 
-      <section class="panel chat-layout">
-        <div class="info-card">
-          <h2>Chat senden</h2>
-          <p class="subtle">
-            WebSockets sind sinnvoll, wenn beide Seiten sofort reagieren sollen:
-            Chats, Kollaboration, Multiplayer oder Live-Steuerung.
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Verbindungs-Metriken</h2>
+          <p>
+            Hier wird sichtbar, dass der Browser selbst aktiv sendet und die
+            Verbindung dauerhaft offen bleibt.
           </p>
+        </div>
+        <div class="stats-grid">
+          <article class="metric-card kpi-card">
+            <span class="metric-label">Verbundene Clients</span>
+            <strong id="client-count" class="metric-value">0</strong>
+          </article>
+          <article class="metric-card kpi-card">
+            <span class="metric-label">Verbindung offen seit</span>
+            <strong id="connected-since" class="metric-value small-value">--</strong>
+          </article>
+          <article class="metric-card kpi-card">
+            <span class="metric-label">Letzte gesendete Nachricht</span>
+            <strong id="last-sent" class="metric-value small-value">--</strong>
+          </article>
+          <article class="metric-card kpi-card">
+            <span class="metric-label">Letzte empfangene Nachricht</span>
+            <strong id="last-received" class="metric-value small-value">--</strong>
+          </article>
+        </div>
 
-          <form id="chat-form" class="chat-form">
-            <label class="field">
-              <span>Nutzername</span>
-              <input
-                id="username"
-                name="username"
-                type="text"
-                maxlength="24"
-                placeholder="z. B. Anna"
-                value="Gast"
-              />
-            </label>
+        <div class="two-column" style="margin-top: 18px;">
+          <div class="info-card">
+            <h2>Chat senden</h2>
+            <p class="subtle">
+              WebSockets sind sinnvoll, wenn beide Seiten sofort reagieren sollen:
+              Chats, Kollaboration, Multiplayer oder Live-Steuerung.
+            </p>
 
-            <label class="field">
-              <span>Nachricht</span>
-              <textarea
-                id="message"
-                name="message"
-                rows="4"
-                maxlength="240"
-                placeholder="Schreibe eine Nachricht ..."
-              ></textarea>
-            </label>
+            <form id="chat-form" class="chat-form">
+              <label class="field">
+                <span>Nutzername</span>
+                <input
+                  id="username"
+                  name="username"
+                  type="text"
+                  maxlength="24"
+                  placeholder="z. B. Anna"
+                  value="Gast"
+                />
+              </label>
 
-            <button class="primary-button" type="submit">Senden</button>
-          </form>
+              <label class="field">
+                <span>Nachricht</span>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows="4"
+                  maxlength="240"
+                  placeholder="Schreibe eine Nachricht ..."
+                ></textarea>
+              </label>
+
+              <button class="primary-button" type="submit">Senden</button>
+            </form>
+          </div>
+
+          <div class="info-card">
+            <h2>Live-Chat</h2>
+            <p class="subtle">
+              Hier sieht man, wie Nachrichten unmittelbar über die offene
+              WebSocket-Verbindung bei allen verbundenen Browserfenstern
+              ankommen.
+            </p>
+            <div id="messages" class="message-list"></div>
+          </div>
         </div>
 
         <div class="info-card">
-          <h2>Live-Chat</h2>
-          <div id="messages" class="message-list"></div>
+          <div class="meta-list compact-meta-list">
+            <div class="meta-row">
+              <span>Verbindungsstatus</span>
+              <strong id="connection-copy">verbinde ...</strong>
+            </div>
+            <div class="meta-row">
+              <span>Verbindungstyp</span>
+              <strong>dauerhaft offen</strong>
+            </div>
+          </div>
+          <div id="ws-banner" class="result-banner result-neutral">
+            Warte auf den Aufbau der WebSocket-Verbindung ...
+          </div>
         </div>
       </section>
     </div>
 
     <script>
       const statusElement = document.getElementById("ws-status");
+      const connectionCopyElement = document.getElementById("connection-copy");
       const clientCountElement = document.getElementById("client-count");
+      const connectedSinceElement = document.getElementById("connected-since");
+      const lastSentElement = document.getElementById("last-sent");
+      const lastReceivedElement = document.getElementById("last-received");
+      const bannerElement = document.getElementById("ws-banner");
       const formElement = document.getElementById("chat-form");
       const usernameElement = document.getElementById("username");
       const messageElement = document.getElementById("message");
       const messagesElement = document.getElementById("messages");
 
       let socket;
+      let connectedAt = null;
 
       function setStatus(label, className) {
         statusElement.textContent = label;
         statusElement.className = `status-pill ${className}`;
+        connectionCopyElement.textContent = label;
+      }
+
+      function formatDuration(totalSeconds) {
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+
+        if (minutes === 0) {
+          return `${seconds}s`;
+        }
+
+        return `${minutes}m ${seconds}s`;
+      }
+
+      function updateConnectedSince() {
+        if (!connectedAt) {
+          connectedSinceElement.textContent = "--";
+          return;
+        }
+
+        const totalSeconds = Math.max(
+          0,
+          Math.floor((Date.now() - connectedAt.getTime()) / 1000)
+        );
+        connectedSinceElement.textContent = formatDuration(totalSeconds);
       }
 
       function addMessage(kind, title, text, timestamp) {
@@ -118,6 +216,19 @@
         messagesElement.prepend(item);
       }
 
+      function setBanner(mode) {
+        if (mode === "connected") {
+          bannerElement.textContent =
+            "Verbindung steht: Client und Server können jetzt in beide Richtungen aktiv Nachrichten senden.";
+          bannerElement.className = "result-banner result-new";
+          return;
+        }
+
+        bannerElement.textContent =
+          "Verbindung unterbrochen: Bitte Seite neu laden, um die WebSocket-Verbindung wieder aufzubauen.";
+        bannerElement.className = "result-banner result-repeat";
+      }
+
       function connectWebSocket() {
         const protocol = window.location.protocol === "https:" ? "wss" : "ws";
 
@@ -126,7 +237,10 @@
         setStatus("verbinde ...", "status-idle");
 
         socket.addEventListener("open", () => {
+          connectedAt = new Date();
+          updateConnectedSince();
           setStatus("verbunden", "status-ok");
+          setBanner("connected");
           addMessage("system", "System", "WebSocket-Verbindung steht.", "");
         });
 
@@ -139,17 +253,22 @@
           }
 
           if (data.type === "system") {
+            lastReceivedElement.textContent = data.text;
             addMessage("system", "System", data.text, data.timestamp);
             return;
           }
 
           if (data.type === "chat") {
+            lastReceivedElement.textContent = `${data.user}: ${data.text}`;
             addMessage("chat", data.user, data.text, data.timestamp);
           }
         });
 
         socket.addEventListener("close", () => {
+          connectedAt = null;
+          updateConnectedSince();
           setStatus("getrennt", "status-warn");
+          setBanner("disconnected");
           addMessage("system", "System", "Verbindung wurde geschlossen.", "");
         });
 
@@ -168,6 +287,8 @@
           return;
         }
 
+        lastSentElement.textContent = text;
+
         socket.send(
           JSON.stringify({
             type: "chat",
@@ -180,6 +301,7 @@
         messageElement.focus();
       });
 
+      setInterval(updateConnectedSince, 1000);
       connectWebSocket();
     </script>
   </body>
