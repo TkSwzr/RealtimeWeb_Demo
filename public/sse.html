@@ -219,6 +219,10 @@
       let hadSuccessfulConnection = false;
       let lastDisconnectAt = null;
       let lastReconnectAt = null;
+      let connectionState = "connecting";
+      const reconnectRetryMs = 2000;
+      let reconnectHeartbeatId = null;
+      let reconnectAttemptCount = 0;
 
       function formatDuration(totalSeconds) {
         const minutes = Math.floor(totalSeconds / 60);
@@ -265,7 +269,42 @@
         }
       }
 
+      function stopReconnectHeartbeat() {
+        if (reconnectHeartbeatId) {
+          clearInterval(reconnectHeartbeatId);
+          reconnectHeartbeatId = null;
+        }
+
+        reconnectAttemptCount = 0;
+      }
+
+      function logReconnectAttempt() {
+        reconnectAttemptCount += 1;
+        addConnectionLogEntry(
+          "retry",
+          `Reconnect-Versuch ${reconnectAttemptCount}: Browser prüft erneut den Stream (Intervall ${formatDuration(
+            Math.round(reconnectRetryMs / 1000)
+          )})`,
+          formatTime(new Date())
+        );
+      }
+
+      function startReconnectHeartbeat() {
+        stopReconnectHeartbeat();
+        logReconnectAttempt();
+
+        reconnectHeartbeatId = setInterval(() => {
+          if (connectionState !== "reconnecting") {
+            stopReconnectHeartbeat();
+            return;
+          }
+
+          logReconnectAttempt();
+        }, reconnectRetryMs);
+      }
+
       function setConnectionState(state) {
+        connectionState = state;
         resetJourney();
 
         if (state === "connected") {
@@ -291,6 +330,17 @@
           streamBannerElement.textContent =
             "Stream wieder verbunden: EventSource hat automatisch reconnectet.";
           streamBannerElement.className = "result-banner result-new";
+          return;
+        }
+
+        if (state === "disconnected") {
+          connectionStatusElement.textContent = "getrennt";
+          connectionCopyElement.textContent = "getrennt";
+          connectionStatusElement.className = "status-pill status-warn";
+          journeyBreakElement.classList.add("journey-active");
+          streamBannerElement.textContent =
+            "Stream beendet: Der Browser hat aktuell keine offene SSE-Verbindung mehr.";
+          streamBannerElement.className = "result-banner result-repeat";
           return;
         }
 
@@ -340,6 +390,8 @@
         const now = new Date();
         const wasReconnect = hadSuccessfulConnection;
 
+        stopReconnectHeartbeat();
+
         if (hadSuccessfulConnection) {
           reconnectCount += 1;
           lastReconnectAt = now;
@@ -377,21 +429,40 @@
       };
 
       eventSource.onerror = () => {
+        const nextState =
+          eventSource.readyState === EventSource.CLOSED
+            ? "disconnected"
+            : "reconnecting";
+
+        if (connectionState === nextState) {
+          return;
+        }
+
         lastDisconnectAt = new Date();
         connectedAt = null;
         lastDisconnectElement.textContent = formatTime(lastDisconnectAt);
         updateConnectedSince();
-        setConnectionState("reconnecting");
+        setConnectionState(nextState);
         addConnectionLogEntry(
           "retry",
-          "Verbindung unterbrochen, Browser versucht Reconnect",
+          nextState === "disconnected"
+            ? "Stream beendet, keine offene SSE-Verbindung mehr"
+            : "Verbindung unterbrochen, Browser versucht Reconnect",
           formatTime(lastDisconnectAt)
         );
+
+        if (nextState === "reconnecting") {
+          startReconnectHeartbeat();
+          return;
+        }
+
+        stopReconnectHeartbeat();
       };
 
       setInterval(updateConnectedSince, 1000);
 
       window.addEventListener("beforeunload", () => {
+        stopReconnectHeartbeat();
         eventSource.close();
       });
     </script>

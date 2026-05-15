@@ -486,6 +486,65 @@ a {
   color: #ffe6bd;
 }
 
+.connection-journey {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 18px;
+}
+
+.journey-step {
+  position: relative;
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  background: rgba(8, 16, 28, 0.72);
+  color: var(--muted);
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    transform 180ms ease;
+}
+
+.journey-step strong,
+.journey-step p {
+  margin: 0;
+}
+
+.journey-step strong {
+  display: block;
+  color: var(--text);
+}
+
+.journey-step p {
+  margin-top: 8px;
+  line-height: 1.55;
+}
+
+.journey-dot {
+  display: inline-flex;
+  width: 12px;
+  height: 12px;
+  margin-bottom: 14px;
+  border-radius: 999px;
+  background: rgba(156, 176, 202, 0.55);
+  box-shadow: 0 0 0 6px rgba(156, 176, 202, 0.08);
+}
+
+.journey-active {
+  border-color: rgba(71, 215, 172, 0.34);
+  background:
+    linear-gradient(160deg, rgba(71, 215, 172, 0.12), transparent 55%),
+    rgba(14, 24, 40, 0.96);
+  color: #d8fff2;
+  transform: translateY(-2px);
+}
+
+.journey-active .journey-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 6px rgba(71, 215, 172, 0.14);
+}
+
 .compare-callout {
   margin-top: 18px;
   background: rgba(255, 180, 84, 0.1);
@@ -578,6 +637,7 @@ a {
   .nav-grid,
   .comparison-grid,
   .stats-grid,
+  .connection-journey,
   .two-column,
   .chat-layout {
     grid-template-columns: 1fr;
